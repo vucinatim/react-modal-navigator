@@ -30,6 +30,7 @@ export type PageRoute = {
 export type RouterHandle = {
   push: (page: PageRoute) => void;
   pop: () => void;
+  replace: (page: PageRoute) => void;
   clear: () => void;
 };
 
@@ -81,6 +82,17 @@ const ModalRouter: React.FunctionComponent<
     pop() {
       setRouterStack(routerStack.remove());
     },
+    replace(pageRoute) {
+      if (routerStack.peek()?.id === pageRoute.id) return;
+      if (routerStack.isEmpty()) {
+        setAnimationState(AnimationState.OPENING);
+        // Wait for the animation to complete, then set the animation state to null
+        setTimeout(() => {
+          setAnimationState(null);
+        }, 300); // The duration of the animation
+      }
+      setRouterStack(routerStack.replace(pageRoute));
+    },
     clear() {
       handleClose();
     },
@@ -94,7 +106,7 @@ const ModalRouter: React.FunctionComponent<
 
     // Wait for the animation to complete, then clear the router stack
     setTimeout(() => {
-      setRouterStack(routerStack.remove());
+      setRouterStack(routerStack.clear());
       setAnimationState(null);
       currentPage.onClose?.();
       if (routerStack.isEmpty()) onClear?.();
@@ -262,6 +274,14 @@ class Stack<T> {
     if (this.items.length > 0) {
       this.items.pop();
     }
+    return new Stack(this.items);
+  }
+
+  replace(element: T) {
+    if (this.items.length > 0) {
+      this.items.pop();
+    }
+    this.items.push(element);
     return new Stack(this.items);
   }
 

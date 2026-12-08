@@ -18,3 +18,4 @@ yarn-error.log*
 
 # IDE - Intellij IDEA
 .idea
+.DS_Store

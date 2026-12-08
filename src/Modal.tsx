@@ -12,6 +12,8 @@ export type ModalOptions = Omit<
   "modalContainerRef" & "animationState"
 >;
 
+export type ModalStyleType = React.CSSProperties | string;
+
 export interface ModalProps extends React.PropsWithChildren {
   title?: string;
   leading?: JSX.Element;
@@ -21,16 +23,16 @@ export interface ModalProps extends React.PropsWithChildren {
   modalContainerRef?: React.RefObject<HTMLDivElement>;
   animationState?: AnimationState;
   style?: {
-    modalContainer?: React.CSSProperties;
-    modalContent?: React.CSSProperties;
-    modalHeader?: React.CSSProperties;
-    modalLeading?: React.CSSProperties;
-    modalTrailing?: React.CSSProperties;
-    modalTitle?: React.CSSProperties;
-    modalDivider?: React.CSSProperties;
-    modalBody?: React.CSSProperties;
-    openAnimation?: React.CSSProperties;
-    closeAnimation?: React.CSSProperties;
+    container?: ModalStyleType;
+    content?: ModalStyleType;
+    header?: ModalStyleType;
+    leading?: ModalStyleType;
+    trailing?: ModalStyleType;
+    title?: ModalStyleType;
+    divider?: ModalStyleType;
+    body?: ModalStyleType;
+    openAnimation?: ModalStyleType;
+    closeAnimation?: ModalStyleType;
   };
 }
 
@@ -45,17 +47,17 @@ const Modal: React.FC<ModalProps> = ({
   animationState,
   style,
 }) => {
-  const modalAnimationOpen: React.CSSProperties = animationState ===
+  const animationOpen: React.CSSProperties = animationState ===
     AnimationState.OPENING && {
     animation: `modalOpen 0.3s forwards`,
   };
 
-  const modalAnimationClose: React.CSSProperties = animationState ===
+  const animationClose: React.CSSProperties = animationState ===
     AnimationState.CLOSING && {
     animation: `modalClose 0.3s forwards`,
   };
 
-  const modalContainerStyles: React.CSSProperties = {
+  const containerStyle: React.CSSProperties = {
     zIndex: 9999,
     position: "fixed",
     top: 0,
@@ -70,11 +72,11 @@ const Modal: React.FC<ModalProps> = ({
     backgroundColor: "rgba(0, 0, 0, 0.3)",
     backdropFilter: "blur(10px)",
     WebkitBackdropFilter: "blur(10px)",
-    ...modalAnimationOpen,
-    ...modalAnimationClose,
+    ...animationOpen,
+    ...animationClose,
   };
 
-  const modalContentStyles: React.CSSProperties = {
+  const contentStyle: React.CSSProperties = {
     maxWidth: "1000px",
     display: "flex",
     flexDirection: "column",
@@ -82,11 +84,11 @@ const Modal: React.FC<ModalProps> = ({
     backgroundColor: "white",
     boxShadow: "0 0 10px rgba(0, 0, 0, 0.25)",
     transition: "all 0.3s ease-out",
-    ...modalAnimationOpen,
-    ...modalAnimationClose,
+    ...animationOpen,
+    ...animationClose,
   };
 
-  const modalHeaderStyles: React.CSSProperties = {
+  const headerStyle: React.CSSProperties = {
     position: "relative",
     display: "flex",
     alignItems: "center",
@@ -95,31 +97,31 @@ const Modal: React.FC<ModalProps> = ({
     padding: "20px",
   };
 
-  const modalTitleStyles: React.CSSProperties = {
+  const titleStyle: React.CSSProperties = {
     flexGrow: 1,
     textAlign: "center",
     fontWeight: "bold",
   };
 
-  const modalLeadingStyles: React.CSSProperties = {
+  const leadingStyle: React.CSSProperties = {
     position: "absolute",
     top: "50%",
     left: "20px",
     transform: "translateY(-50%)",
   };
 
-  const modalTrailingStyles: React.CSSProperties = {
+  const trailingStyle: React.CSSProperties = {
     position: "absolute",
     top: "50%",
     right: "20px",
     transform: "translateY(-50%)",
   };
 
-  const modalDividerStyles: React.CSSProperties = {
+  const dividerStyle: React.CSSProperties = {
     opacity: 0.1,
   };
 
-  const modalBodyStyles: React.CSSProperties = {
+  const bodyStyle: React.CSSProperties = {
     maxHeight: "80vh",
     flexGrow: 1,
     display: "flex",
@@ -131,29 +133,46 @@ const Modal: React.FC<ModalProps> = ({
     backgroundColor: "#f7f7f7",
   };
 
+  const combineStyles = (
+    styleObject: ModalStyleType,
+    defaultStyle: React.CSSProperties
+  ) => {
+    let className = "";
+    let style: React.CSSProperties = {};
+
+    if (typeof styleObject === "string") {
+      className = styleObject;
+      style = {};
+    }
+
+    if (typeof styleObject === "object") {
+      style = { ...styleObject, ...defaultStyle };
+    }
+
+    return { className, style };
+  };
+
   return (
-    <div style={{ ...style?.modalContainer, ...modalContainerStyles }}>
+    <div {...combineStyles(style?.container, containerStyle)}>
       <div
         ref={modalContainerRef}
-        style={{ ...style?.modalContent, ...modalContentStyles }}
+        {...combineStyles(style?.content, contentStyle)}
       >
-        <div style={{ ...style?.modalHeader, ...modalHeaderStyles }}>
+        <div {...combineStyles(style?.header, headerStyle)}>
           {leading && (
-            <div style={{ ...style?.modalLeading, ...modalLeadingStyles }}>
+            <div {...combineStyles(style?.leading, leadingStyle)}>
               {leading}
             </div>
           )}
-          <p style={{ ...style?.modalTitle, ...modalTitleStyles }}>{title}</p>
+          <p {...combineStyles(style?.title, titleStyle)}>{title}</p>
           {trailing && (
-            <div style={{ ...style?.modalTrailing, ...modalTrailingStyles }}>
+            <div {...combineStyles(style?.trailing, trailingStyle)}>
               {trailing}
             </div>
           )}
         </div>
-        <Divider style={{ ...style?.modalDivider, ...modalDividerStyles }} />
-        <div style={{ ...style?.modalBody, ...modalBodyStyles }}>
-          {children}
-        </div>
+        <Divider {...combineStyles(style?.divider, dividerStyle)} />
+        <div {...combineStyles(style?.body, bodyStyle)}>{children}</div>
       </div>
     </div>
   );

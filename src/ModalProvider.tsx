@@ -14,6 +14,7 @@ export type ModalContextType = {
   setPages: (pages: ModalPages) => void;
   push: (pageRoute: PageRoute) => void;
   pop: () => void;
+  replace: (pageRoute: PageRoute) => void;
   clear: () => void;
 };
 
@@ -58,6 +59,10 @@ const ModalProvider: React.FC<IModalProvider> = ({ children, pages }) => {
     modalRouter.current?.pop();
   };
 
+  const replace = (pageRoute: PageRoute) => {
+    modalRouter.current?.replace(pageRoute);
+  };
+
   const setPages = (newPages: ModalPages) => {
     setInternalPages((prevPages) => ({
       ...prevPages,
@@ -68,7 +73,15 @@ const ModalProvider: React.FC<IModalProvider> = ({ children, pages }) => {
   // Wrap children in the ModalContext provider
   return (
     <ModalContext.Provider
-      value={{ modalRouter, pages: internalPages, push, pop, clear, setPages }}
+      value={{
+        modalRouter,
+        pages: internalPages,
+        push,
+        pop,
+        replace,
+        clear,
+        setPages,
+      }}
     >
       <ModalActionsProvider>
         {children}

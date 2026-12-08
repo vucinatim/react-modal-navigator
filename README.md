@@ -42,7 +42,7 @@ You can then use the useModal hook in your components:
 import { useModal } from 'react-modal-navigator';
 
 function ExampleComponent() {
-  const { push, pop, clear } = useModal();
+  const { push, pop, replace, clear } = useModal();
 
   return (
     /* Your component */
@@ -50,13 +50,18 @@ function ExampleComponent() {
 }
 ```
 
-The useModal hook provides three methods:
+The useModal hook provides four methods for navigation:
 
 - `push`: Opens a new modal page.
 - `pop`: Navigates back in the modal navigation stack.
+- `replace`: Replaces the current modal page with a new one.
 - `clear`: Closes the modal and clears the navigation stack.
 
-Based on the code you have provided, here is a simplified example that demonstrates the usage of the `useModal` hook. This example can be added to the readme file under the 'Example Usage' section:
+It additionally provides the following properties:
+
+- `modalRouter`: reference to the modal router rtack.
+- `pages`: currently registered pages.
+- `setPages`: set the registered pages. (override);
 
 # Example Usage
 
